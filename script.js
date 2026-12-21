@@ -59,7 +59,7 @@
       sheet.classList.toggle("open", open);
       menuBtn.setAttribute("aria-expanded", String(open));
     });
-    $$("a", sheet).forEach((a) => a.addEventListener("click", close));
+    $$("a, button", sheet).forEach((a) => a.addEventListener("click", close));
     document.addEventListener("keydown", (e) => e.key === "Escape" && close());
     addEventListener("resize", () => innerWidth > 1080 && close());
   }
@@ -105,13 +105,60 @@
         try { ok = document.execCommand("copy"); } catch (err) {}
         ta.remove();
       }
-      if (status) {
-        status.textContent = ok ? "Copied" : "Copy failed: select the address above";
-        clearTimeout(btn._t);
-        btn._t = setTimeout(() => (status.textContent = ""), 2600);
-      }
+      // Confirm in place: the icon turns into a check and the button pulses once.
+      btn.classList.remove("done");
+      void btn.offsetWidth;
+      btn.classList.toggle("done", ok);
+      if (status) status.textContent = ok ? "Copied" : "Copy failed: select the address above";
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => {
+        btn.classList.remove("done");
+        if (status) status.textContent = "";
+      }, 2600);
     });
   });
+
+  /* ---------- Résumé: the whole timetable on one sheet ---------- */
+  const sheetEl = $("#resume");
+  if (sheetEl && typeof sheetEl.showModal === "function") {
+    const openResume = (from) => {
+      if (sheetEl.open) return;
+      sheetEl.classList.remove("closing");
+      sheetEl.showModal();
+      doc.classList.add("resume-open");
+      dispatchEvent(new Event("ma:modal"));
+      // Grow out of the button that opened it, not out of nowhere.
+      if (from && from.getBoundingClientRect) {
+        const b = from.getBoundingClientRect();
+        const d = sheetEl.getBoundingClientRect();
+        sheetEl.style.transformOrigin = `${Math.round(b.left + b.width / 2 - d.left)}px ${Math.round(b.top + b.height / 2 - d.top)}px`;
+      } else sheetEl.style.transformOrigin = "";
+      $(".resume-body", sheetEl).scrollTop = 0;
+    };
+    const closeResume = () => {
+      if (!sheetEl.open || sheetEl.classList.contains("closing")) return;
+      if (reduce) return sheetEl.close();
+      sheetEl.classList.add("closing");
+      setTimeout(() => {
+        sheetEl.classList.remove("closing");
+        sheetEl.close();
+      }, 190);
+    };
+    sheetEl.addEventListener("close", () => doc.classList.remove("resume-open"));
+    sheetEl.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      closeResume();
+    });
+    sheetEl.addEventListener("click", (e) => e.target === sheetEl && closeResume());
+    $$("[data-resume]").forEach((b) => b.addEventListener("click", () => openResume(b)));
+    $("[data-close]", sheetEl).addEventListener("click", closeResume);
+    $("[data-print]", sheetEl).addEventListener("click", () => {
+      doc.classList.add("print-resume");
+      print();
+    });
+    addEventListener("afterprint", () => doc.classList.remove("print-resume"));
+    if (location.hash === "#resume") openResume(null);
+  }
 
   /* ---------- Station pages: table of contents highlight ---------- */
   const tocLinks = $$(".toc a");
@@ -319,6 +366,8 @@
 
   const auto = { on: false, paused: false, i: -1, timers: [], raf: 0, sound: store.get("ma-sound") === "on", busy: false };
   const anchorY = () => (auto.on ? Math.min(innerHeight * 0.5, TOP + DOT) : innerHeight * 0.5);
+  // On a phone the stops are taller than the screen, so the doors open as a stop comes into view.
+  const doorY = () => (auto.on ? anchorY() : innerHeight * (innerWidth <= 760 ? 0.85 : 0.5));
 
   function ride() {
     const r = body.getBoundingClientRect();
@@ -332,7 +381,7 @@
     });
     if (g) train.style.setProperty("--tc", getComputedStyle(g).getPropertyValue("--c"));
     stops.forEach((s) => {
-      const arrived = reduce || s.getBoundingClientRect().top + DOT <= anchorY() + 24;
+      const arrived = reduce || s.getBoundingClientRect().top + DOT <= doorY() + 24;
       if (arrived && !s.classList.contains("arrived")) countUp(s);
       s.classList.toggle("arrived", arrived);
     });
@@ -590,6 +639,7 @@
     if (a && auto.on) exit();
   });
   document.addEventListener("visibilitychange", () => document.hidden && takeOver());
+  addEventListener("ma:modal", takeOver);
 
   /* ---------- Benchmark metric switch ---------- */
   const notes = {
@@ -729,15 +779,35 @@
     });
   }
 
-  /* ---------- Header: mark the section in view ---------- */
+  /* ---------- Header: mark the section in view; the underline glides, front edge first ---------- */
   const navLinks = $$(".sign-nav a");
+  const ink = $(".nav-ink");
+  function moveInk() {
+    if (!ink) return;
+    const a = navLinks.find((x) => x.classList.contains("on"));
+    if (!a || !a.offsetWidth) {
+      ink.style.opacity = "0";
+      return;
+    }
+    const n = ink.parentElement.getBoundingClientRect();
+    const r = a.getBoundingClientRect();
+    const left = r.left - n.left;
+    const prev = parseFloat(ink.style.left);
+    ink.classList.toggle("to-right", !isNaN(prev) && left > prev);
+    ink.classList.toggle("to-left", !isNaN(prev) && left < prev);
+    ink.style.left = `${left}px`;
+    ink.style.right = `${n.right - r.right}px`;
+    ink.style.opacity = "1";
+    requestAnimationFrame(() => ink.classList.add("ready"));
+  }
+  addEventListener("resize", moveInk);
   if (navLinks.length && "IntersectionObserver" in window) {
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
           if (!e.isIntersecting) return;
-          const id = e.target.id === "top" ? "map" : e.target.id;
-          navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${id}`));
+          navLinks.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#${e.target.id}`));
+          moveInk();
         }),
       { rootMargin: "-45% 0px -50% 0px" },
     );
