@@ -643,8 +643,8 @@
 
   /* ---------- Benchmark metric switch ---------- */
   const notes = {
-    f1: "Best observed value per model across the prompting strategies tested. Research-specific findings, not general model rankings.",
-    mcc: "Matthews correlation coefficient, from −1 to +1. It stays honest when a model calls almost everything vulnerable.",
+    f1: "Best observed value per model. The sample sets are half vulnerable, so always answering “vulnerable” already scores 66.7% F1. Switch to MCC for a fairer view.",
+    mcc: "Matthews correlation coefficient, from −1 to +1. Always answering “vulnerable” scores 0. Research-specific findings, not general model rankings.",
   };
   $$("[data-metric]").forEach((btn) =>
     btn.addEventListener("click", () => {

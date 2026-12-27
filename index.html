@@ -166,7 +166,7 @@
                 <button type="button" data-metric="f1" aria-pressed="true">F1</button>
                 <button type="button" data-metric="mcc" aria-pressed="false">MCC</button>
               </div>
-              <p class="note metric-note">Best observed value per model across the prompting strategies tested. Research-specific findings, not general model rankings.</p>
+              <p class="note metric-note">Best observed value per model. The sample sets are half vulnerable, so always answering “vulnerable” already scores 66.7% F1. Switch to MCC for a fairer view.</p>
               <ul class="facts">
                 <li><b>Method</b>3 models × 3 prompting approaches: zero-shot, few-shot and CWE-reference context, on reproducible sample sets.</li>
                 <li><b>Observation</b>More context did not mean better detection. Prompting effects were model-specific.</li>
@@ -563,7 +563,7 @@
             <p class="role">UMBC independent study (IS479)</p>
             <ul>
               <li>Benchmarked three LLMs and three prompting strategies (zero-shot, few-shot, CWE-reference context) on C/C++ functions from the BigVul dataset, over ten seeded sample sets, scored with F1 and MCC.</li>
-              <li>Claude Haiku zero-shot gave the best observed results: F1 70.4% and MCC 0.310. More context did not mean better detection, and naming the CWE was harder than spotting the bug.</li>
+              <li>Claude Haiku zero-shot gave the best observed results: MCC 0.310 and F1 70.4%, against a 66.7% F1 baseline for always answering “vulnerable”. More context did not mean better detection, and naming the CWE was harder than spotting the bug.</li>
             </ul>
             <a class="more" href="projects/llm-vulnerability-research.html">Read the case study</a>
           </div>
