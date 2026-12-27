@@ -383,11 +383,11 @@ html[data-theme="night"] .pass-face { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5)
 .facts-grid .tk b { font: 500 12px var(--mono); color: var(--muted); margin-bottom: 4px; }
 
 /* ---------- Request stop (contact) ---------- */
-.stop-sec { background: var(--sign); color: #141414; padding: 96px var(--gut); }
-.stop-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px 64px; align-items: center; }
+.stop-sec { position: relative; overflow: hidden; overflow: clip; background: var(--sign); color: #141414; padding: 96px var(--gut) 136px; }
+.stop-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px 64px; align-items: center; }
 .stop-sec h2 { font-size: clamp(48px, 6.4vw, 88px); letter-spacing: -0.025em; line-height: 0.95; }
 .stop-sec .lede { font-size: 19px; max-width: 34rem; margin: 16px 0 32px; }
-.stop-btn-wrap { display: grid; justify-items: center; gap: 12px; }
+.stop-btn-wrap { position: relative; display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 372px; }
 .stop-btn { width: 160px; height: 160px; border-radius: 50%; border: 6px solid #141414; background: #e0322f; color: #fff; font: 600 30px var(--font); cursor: pointer; box-shadow: 0 8px 0 #141414; transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease); position: relative; }
 .stop-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 0 #141414; }
 .stop-btn:active, .stop-btn.pressed { transform: translateY(6px); box-shadow: 0 2px 0 #141414; }
@@ -414,6 +414,51 @@ html[data-theme="night"] .pass-face { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5)
 .stop-links { display: flex; gap: 24px; flex-wrap: wrap; margin: 0; }
 .stop-links a { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; color: #141414; }
 .stop-links a:hover { text-decoration-thickness: 2px; }
+
+/* The train that answers the Stop button. It runs along the top edge of the footer. */
+.call-train { position: absolute; left: 0; bottom: 0; width: 520px; transform: translateX(-560px); will-change: transform; }
+.call-car { position: relative; display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: end; gap: 12px; height: 92px; padding: 0 20px 10px; background: #e0322f; border: 3px solid #141414; border-bottom-width: 8px; border-radius: 24px 24px 4px 4px; }
+.call-car > i { align-self: start; height: 28px; margin-top: 28px; background: #fff; border: 2px solid #141414; border-radius: 6px; }
+.call-sign { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: #141414; color: var(--sign); border-radius: 3px; font: 500 11px/16px var(--mono); white-space: nowrap; }
+.call-door { position: relative; display: flex; height: 54px; margin-bottom: -10px; overflow: hidden; background: #141414; border: 2px solid #141414; border-bottom: 0; border-radius: 4px 4px 0 0; }
+.call-door b { flex: 1; background: linear-gradient(#fff, #fff) center 8px / 18px 22px no-repeat #b92522; transition: transform 0.35s var(--ease); }
+.call-door b + b { border-left: 2px solid #141414; }
+.call-train.open .call-door b { transform: translateX(-92%); }
+.call-train.open .call-door b + b { transform: translateX(92%); }
+.call-bubble { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); z-index: 3; padding: 8px 12px; background: #141414; color: #fff; border-radius: var(--r-ctl); font: 500 14px/1.3 var(--font); white-space: nowrap; }
+.call-bubble:empty { display: none; }
+
+/* The ticket it hands over */
+.fare { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; padding: 20px 24px 16px; background: #fffdf7; color: #141414; border-radius: var(--r-card); box-shadow: 0 1px 2px rgba(20, 20, 20, 0.1), 0 12px 32px rgba(20, 20, 20, 0.16); transform-origin: 50% 100%; }
+.fare[hidden] { display: none; }
+.fare.out { animation: fareOut 0.55s var(--ease) both; }
+.fare.in { animation: fareIn 0.22s var(--ease) both; }
+@keyframes fareOut { from { opacity: 0; transform: translateY(130px) scale(0.2); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes fareIn { to { opacity: 0; transform: translateY(130px) scale(0.2); } }
+.fare-top { margin: 0 0 4px; font: 500 12px var(--mono); color: #6a675f; }
+.fare h3 { font-size: 34px; outline: none; }
+.fare-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.fare-list li + li { border-top: 1px solid rgba(20, 20, 20, 0.12); }
+.fare-list a { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 500; font-size: 17px; text-decoration: none; }
+.fare-list a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.fare-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 4px solid #e0322f; background: #fff; }
+.fare-dot.d { border-color: #1f63d1; }
+.fare-dot.b { border-color: #12915a; }
+.fare-go { margin-left: auto; transition: transform 0.15s var(--ease); }
+.fare-list a:hover .fare-go { transform: translateX(3px); }
+.fare-note { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: #6a675f; }
+.fare-stub { position: relative; display: flex; justify-content: space-between; gap: 12px; margin: auto -24px 0; padding: 8px 24px 0; border-top: 2px dashed rgba(20, 20, 20, 0.22); }
+.fare-stub::before, .fare-stub::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; border-radius: 50%; background: var(--sign); }
+.fare-stub::before { left: -8px; }
+.fare-stub::after { right: -8px; }
+.fare-stub button { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 500; font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: pointer; }
+.fare-stub button:hover { text-decoration-thickness: 2px; }
+.fare-copy { display: grid; justify-items: start; align-items: center; }
+.fare-copy span { grid-area: 1 / 1; }
+.fare-copy .ok, .fare-copy.done span { visibility: hidden; }
+.fare-copy.done { text-decoration: none; }
+.fare-copy.done .ok { visibility: visible; color: #0c6b41; }
+.stop-btn-wrap.boarding .stop-btn, .stop-btn-wrap.boarding .stop-hint { visibility: hidden; }
 
 /* ---------- Footer ---------- */
 .foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding: 24px var(--gut); background: var(--sign-bg); color: #bdbdbd; font-size: 14px; }
@@ -655,9 +700,16 @@ html[data-theme="night"] .pass-face { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5)
   .flip-hint { bottom: 44px; }
   .facts-grid { grid-template-columns: 1fr; gap: 28px; margin-top: 48px; }
   .about { padding-top: 72px; }
-  .stop-sec { padding: 72px var(--gut); }
+  .stop-sec { padding: 72px var(--gut) 112px; }
   .stop-grid { grid-template-columns: 1fr; gap: 40px; }
-  .stop-btn-wrap { justify-items: start; }
+  /* No room in the phone header: the line under the button says it instead. */
+  .stop-light { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .stop-btn-wrap { justify-items: start; align-content: start; min-height: 0; }
+  .stop-btn-wrap.called { min-height: 372px; }
+  .call-train { width: 300px; transform: translateX(-340px); }
+  .call-car { grid-template-columns: 1fr 64px 1fr; height: 80px; padding: 0 16px 10px; }
+  .call-car > i:nth-of-type(2n) { display: none; }
+  .call-door { height: 44px; }
   .stop-btn { width: 128px; height: 128px; font-size: 26px; border-width: 5px; }
   .copy-btn { flex: 1 1 auto; justify-content: center; }
   .resume { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; margin: 0; }
@@ -682,3 +734,9 @@ html[data-theme="night"] .pass-face { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5)
   .next-stop .nx small { justify-content: flex-start; }
 }
 html.resume-open { overflow: hidden; }
+
+/* The narrowest phones: the header and ride controls must fit 320px. */
+@media (max-width: 359px) {
+  .bullets { display: none; }
+  .ride-panel { max-width: calc(100vw - 24px); }
+}

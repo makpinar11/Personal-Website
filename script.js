@@ -761,21 +761,109 @@
     });
   }
 
-  /* ---------- Request stop ---------- */
+  /* ---------- Request stop: a train pulls in and hands over a ticket ---------- */
   const stopBtn = $(".stop-btn");
   if (stopBtn) {
     const light = $(".stop-light");
-    stopBtn.addEventListener("click", () => {
-      stopBtn.classList.remove("pressed");
-      void stopBtn.offsetWidth;
-      stopBtn.classList.add("pressed");
-      chime();
+    const hint = $(".stop-hint");
+    const wrapEl = $(".stop-btn-wrap");
+    const sec = $(".stop-sec");
+    const train = $(".call-train");
+    const bubble = $(".call-bubble");
+    const fare = $(".fare");
+    const askText = hint.textContent;
+    const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+    let state = "idle"; // idle, coming, here, leaving
+    let presses = 0;
+    let bubbleTimer;
+
+    // The door lines up with the middle of the ticket.
+    const parkX = () => {
+      const w = wrapEl.getBoundingClientRect();
+      return w.left - sec.getBoundingClientRect().left + w.width / 2 - train.offsetWidth / 2;
+    };
+    const at = (x) => `translateX(${x}px)`;
+    async function drive(from, to, ms, easing) {
+      train.style.transform = at(to);
+      if (reduce || !train.animate) return;
+      await train.animate([{ transform: at(from) }, { transform: at(to) }], { duration: ms, easing }).finished.catch(() => {});
+    }
+    function say(text) {
+      clearTimeout(bubbleTimer);
+      bubble.textContent = text;
+      bubbleTimer = setTimeout(() => (bubble.textContent = ""), 3200);
+    }
+
+    async function arrive() {
+      state = "coming";
+      wrapEl.classList.add("called");
+      hint.textContent = "Stop requested";
       if (light) {
         light.textContent = "Stop requested";
         light.classList.add("on");
       }
       $(".stop-out").classList.add("lit");
+      train.hidden = false;
+      // Keep the track in view so the train is not missed.
+      const below = sec.getBoundingClientRect().bottom - innerHeight;
+      if (below > 0) scrollBy({ top: below, behavior: reduce ? "auto" : "smooth" });
+      await drive(-train.offsetWidth - 40, parkX(), 1700, "cubic-bezier(0.16, 0.7, 0.2, 1)");
+      train.style.transform = at(parkX());
+      train.classList.add("open");
+      chime([784, 659]);
+      await wait(presses >= 5 ? 1500 : 260);
+      const hadFocus = document.activeElement === stopBtn;
+      bubble.textContent = "";
+      fare.hidden = false;
+      fare.classList.remove("in");
+      fare.classList.add("out");
+      wrapEl.classList.add("boarding");
+      state = "here";
+      if (hadFocus) $("#fare-title").focus({ preventScroll: true });
+    }
+
+    async function depart() {
+      if (state !== "here") return;
+      state = "leaving";
+      const hadFocus = fare.contains(document.activeElement);
+      fare.classList.remove("out");
+      fare.classList.add("in");
+      await wait(220);
+      fare.hidden = true;
+      wrapEl.classList.remove("boarding");
+      hint.textContent = askText;
+      if (light) {
+        light.classList.remove("on");
+        light.textContent = "";
+      }
+      $(".stop-out").classList.remove("lit");
+      if (hadFocus) stopBtn.focus({ preventScroll: true });
+      train.classList.remove("open");
+      await wait(380);
+      await drive(parkX(), sec.offsetWidth + 40, 1300, "cubic-bezier(0.6, 0, 0.9, 0.5)");
+      train.hidden = true;
+      wrapEl.classList.remove("called");
+      state = "idle";
+    }
+
+    stopBtn.addEventListener("click", () => {
+      stopBtn.classList.remove("pressed");
+      void stopBtn.offsetWidth;
+      stopBtn.classList.add("pressed");
       setTimeout(() => stopBtn.classList.remove("pressed"), 1900);
+      chime();
+      presses += 1;
+      if (state === "idle") {
+        presses = 1;
+        arrive();
+      } else if (presses === 5) {
+        say("I heard you the first time.");
+      }
+    });
+    $(".fare-close").addEventListener("click", depart);
+    fare.addEventListener("keydown", (e) => e.key === "Escape" && depart());
+    addEventListener("resize", () => {
+      if (state === "here") train.style.transform = at(parkX());
     });
   }
 

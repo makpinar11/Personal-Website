@@ -20,7 +20,7 @@
     <meta content="image/png" property="og:image:type" />
     <meta content="summary_large_image" name="twitter:card" />
     <meta content="https://mustafakpinar.com/assets/social-preview.png?v=2" name="twitter:image" />
-    <link rel="stylesheet" href="styles.css?v=21" />
+    <link rel="stylesheet" href="styles.css?v=22" />
     <script>
       (function () {
         var d = document.documentElement;
@@ -468,6 +468,30 @@
           <div class="stop-btn-wrap">
             <button type="button" class="stop-btn" aria-describedby="stop-out">Stop</button>
             <p class="stop-hint">Press to request a stop</p>
+            <div class="fare" role="group" aria-labelledby="fare-title" hidden>
+              <p class="fare-top">Single ticket</p>
+              <h3 id="fare-title" tabindex="-1">Where to?</h3>
+              <ul class="fare-list">
+                <li><a href="mailto:mmahir2004@gmail.com?subject=Internship%20or%20job%20opportunity&amp;body=Hi%20Mustafa%2C%0D%0A%0D%0AI%27m%20%5Bname%5D%20from%20%5Bcompany%5D.%20I%20found%20your%20website%20and%20would%20like%20to%20talk%20about%20a%20role%3A%20"><i class="fare-dot r" aria-hidden="true"></i>Internship or job<span class="fare-go" aria-hidden="true">→</span></a></li>
+                <li><a href="mailto:mmahir2004@gmail.com?subject=Research%20or%20project%20idea&amp;body=Hi%20Mustafa%2C%0D%0A%0D%0AI%27m%20%5Bname%5D.%20I%20was%20looking%20at%20your%20projects%20and%20wanted%20to%20ask%20about%20"><i class="fare-dot d" aria-hidden="true"></i>Research or project<span class="fare-go" aria-hidden="true">→</span></a></li>
+                <li><a href="mailto:mmahir2004@gmail.com?subject=Hello%20from%20your%20website&amp;body=Hi%20Mustafa%2C%0D%0A%0D%0AI%20was%20on%20your%20website%20and%20wanted%20to%20say%20hi.%20"><i class="fare-dot b" aria-hidden="true"></i>Just saying hi<span class="fare-go" aria-hidden="true">→</span></a></li>
+              </ul>
+              <p class="fare-note">Opens an email with the first line written.</p>
+              <div class="fare-stub">
+                <button type="button" class="fare-copy" data-copy="mmahir2004@gmail.com"><span>Copy my email</span><span class="ok" aria-hidden="true">Copied</span></button>
+                <button type="button" class="fare-close">Send the train off</button>
+                <span class="copy-status sr" aria-live="polite"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="call-train" aria-hidden="true" hidden>
+          <span class="call-bubble"></span>
+          <div class="call-car">
+            <span class="call-sign">Your stop</span>
+            <i></i><i></i>
+            <span class="call-door"><b></b><b></b></span>
+            <i></i><i></i>
           </div>
         </div>
       </section>
@@ -625,6 +649,6 @@
       </div>
     </dialog>
 
-    <script src="script.js?v=21" defer></script>
+    <script src="script.js?v=22" defer></script>
   </body>
 </html>
